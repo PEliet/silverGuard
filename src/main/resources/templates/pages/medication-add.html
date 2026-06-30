@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新增用药 · 银发守护</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        html, body { height:100%; width:100%; }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #f8fafc; padding: 16px 20px; color: #1e293b;
+            height:100%; overflow-y:auto;
+        }
+        .page-header { margin-bottom:16px; }
+        .page-header h1 { font-size:1.5rem; font-weight:500; color:#0f2b45; display:flex; align-items:center; gap:8px; }
+        .card {
+            background:white; border-radius:16px; box-shadow:0 3px 12px -4px rgba(0,0,0,0.04);
+            padding:20px; border:1px solid #e9eef2;
+        }
+        .card-hd { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+        .card-hd h2 { font-size:1.05rem; font-weight:600; color:#1e3a5f; }
+        .btn-p {
+            background:#2563eb; border:none; color:white; font-weight:500;
+            padding:6px 18px; border-radius:32px; display:inline-flex; align-items:center;
+            gap:6px; font-size:0.8rem; cursor:pointer; font-family:inherit;
+        }
+        .btn-p:hover { background:#1a4fbc; }
+        .btn-x {
+            background:#f1f5f9; border:none; color:#475569; font-weight:500;
+            padding:6px 18px; border-radius:32px; display:inline-flex; align-items:center;
+            gap:6px; font-size:0.8rem; cursor:pointer; font-family:inherit;
+        }
+        .btn-x:hover { background:#e2e8f0; }
+        .form-c { max-width:800px; }
+        .form-row { display:flex; gap:16px; margin-bottom:16px; }
+        .form-g { flex:1; min-width:200px; }
+        .form-l { display:block; margin-bottom:6px; font-size:0.8rem; font-weight:600; color:#2b4f6e; }
+        .form-i {
+            width:100%; padding:8px 14px; border:1px solid #e2e8f0;
+            border-radius:8px; font-size:0.8rem; outline:none; font-family:inherit;
+        }
+        .form-i:focus { border-color:#2563eb; box-shadow:0 0 0 2px rgba(37,99,235,0.1); }
+        .form-s {
+            width:100%; padding:8px 14px; border:1px solid #e2e8f0;
+            border-radius:8px; font-size:0.8rem; outline:none; background:white; font-family:inherit;
+        }
+        .form-acts { display:flex; justify-content:flex-end; gap:12px; margin-top:24px; }
+        ::-webkit-scrollbar { width:6px; }
+        ::-webkit-scrollbar-thumb { background:#c1c1c1; border-radius:3px; }
+    </style>
+</head>
+<body>
+<div class="page-header">
+    <h1>&#x1F48A; 新增用药</h1>
+</div>
+
+<div class="card">
+    <div class="card-hd"><h2>&#x270F; 用药信息填写</h2></div>
+    <form class="form-c" action="/addMedication" method="post">
+        <div class="form-row">
+            <div class="form-g">
+                <label class="form-l" for="m_aid_name">老人姓名</label>
+                <input type="text" id="m_aid_name" name="m_aid_name" class="form-i" placeholder="请输入老人姓名" required>
+            </div>
+            <div class="form-g">
+                <label class="form-l" for="m_name">药品名称</label>
+                <input type="text" id="m_name" name="m_name" class="form-i" placeholder="请输入药品名称" required>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-g">
+                <label class="form-l" for="m_dosage">剂量</label>
+                <input type="text" id="m_dosage" name="m_dosage" class="form-i" placeholder="如：2片/次" required>
+            </div>
+            <div class="form-g">
+                <label class="form-l" for="m_time">用药时间</label>
+                <input type="datetime-local" id="m_time" name="m_time" class="form-i" required>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-g">
+                <label class="form-l" for="m_remark">备注</label>
+                <input type="text" id="m_remark" name="m_remark" class="form-i" placeholder="如：饭后服用">
+            </div>
+        </div>
+        <div class="form-acts">
+            <button type="button" class="btn-x" onclick="window.history.back()">&#x2190; 返回</button>
+            <button type="submit" class="btn-p">&#x2713; 保存</button>
+        </div>
+    </form>
+</div>
+
+<script>
+window.parent.postMessage({type:'pageLoaded',page:'medicationAdd'},'*');
+</script>
+</body>
+</html>

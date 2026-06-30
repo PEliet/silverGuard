@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xszx.mapper.TrajectoryMapper">
+    <insert id="addTrajectory">
+        insert into t_trajectory values (null,#{t_name},#{t_type},#{t_location},#{t_lat},#{t_lng},#{t_start},#{t_end},#{t_desc},#{t_status})
+    </insert>
+
+    <delete id="deleteTrajectoryById">
+        delete from t_trajectory where t_id=#{t_id}
+    </delete>
+
+    <select id="getTrajectoryList" resultType="com.xszx.beans.Trajectory">
+        select * from t_trajectory
+        <where>
+            <if test="name != null and name != ''">
+                and t_name like concat('%',#{name},'%')
+            </if>
+            <if test="type != null and type != ''">
+                and t_type = #{type}
+            </if>
+            <if test="date != null and date != ''">
+                and date(t_start) = #{date}
+            </if>
+        </where>
+        order by t_start desc
+    </select>
+
+    <select id="getElderTrajectory" resultType="com.xszx.beans.Trajectory">
+        select * from t_trajectory
+        where t_name = #{t_name}
+          and date(t_start) = #{date}
+        order by t_start asc
+    </select>
+</mapper>

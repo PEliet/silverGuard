@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>行为轨迹 · 银发守护</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #f8fafc; padding: 16px 20px; color: #1e293b;
+            height:100%; overflow-y:auto; overflow-x:hidden;
+        }
+        .page-header { margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+        .page-header h1 { font-size:1.5rem; font-weight:500; color:#0f2b45; display:flex; align-items:center; gap:8px; }
+        select, input[type=date] {
+            padding:6px 14px; border:1px solid #e2e8f0; border-radius:32px;
+            font-size:0.8rem; outline:none; background:white; font-family:inherit;
+        }
+        select:focus, input:focus { border-color:#2563eb; }
+        .btn {
+            padding:6px 18px; border-radius:32px; display:inline-flex; align-items:center;
+            gap:6px; font-size:0.8rem; cursor:pointer; font-weight:500; transition:all 0.15s;
+            border:none; font-family:inherit;
+        }
+        .btn-p { background:#2563eb; color:white; }
+        .btn-p:hover { background:#1a4fbc; }
+        .btn-o { background:white; border:1px solid #e2e8f0; color:#475569; }
+        .btn-o:hover { background:#f8fafc; border-color:#cbd5e1; }
+        .main-layout { display:grid; grid-template-columns:280px 1fr; gap:16px; align-items:start; }
+
+        .card {
+            background:white; border-radius:16px;
+            box-shadow:0 3px 12px -4px rgba(0,0,0,0.04);
+            padding:16px; border:1px solid #e9eef2;
+        }
+        .card-hd { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+        .card-hd h2 { font-size:0.95rem; font-weight:600; color:#1e3a5f; }
+        .card-hd .cnt { font-size:0.7rem; color:#94a3b8; background:#f1f5f9; padding:2px 8px; border-radius:12px; }
+
+        .tl { position:relative; padding-left:24px; max-height:620px; overflow-y:auto; }
+        .tl::before { content:''; position:absolute; left:8px; top:4px; bottom:4px; width:2px; background:#e2e8f0; }
+        .tl-item {
+            position:relative; margin-bottom:14px; padding:10px 12px;
+            border-radius:10px; border:1px solid #e9eef2; cursor:pointer; transition:all 0.15s;
+        }
+        .tl-item:hover { background:#f8fafc; border-color:#bfdbfe; }
+        .tl-item.on { background:#eff6ff; border-color:#2563eb; }
+        .tl-dot {
+            position:absolute; left:-24px; top:12px; width:12px; height:12px;
+            border-radius:50%; border:2px solid #2563eb; background:white; z-index:1;
+        }
+        .tl-dot.yl { border-color:#d97706; background:#fef9c3; }
+        .tl-dot.rd { border-color:#dc2626; background:#fee2e2; }
+        .tl-dot.gr { border-color:#16a34a; background:#dcfce7; }
+        .tl-dot.gy { border-color:#94a3b8; background:#f1f5f9; }
+        .tl-dot.pu { border-color:#8b5cf6; background:#ede9fe; }
+        .tl-t { font-size:0.65rem; color:#94a3b8; }
+        .tl-n { font-size:0.78rem; font-weight:600; color:#1e3a5f; margin-top:2px; }
+        .tl-d { font-size:0.72rem; color:#64748b; margin-top:2px; }
+        .tl-l { font-size:0.65rem; color:#94a3b8; margin-top:4px; }
+
+        .map-w {
+            background:white; border-radius:16px;
+            box-shadow:0 3px 12px -4px rgba(0,0,0,0.04);
+            padding:12px; border:1px solid #e9eef2;
+        }
+        .map {
+            position:relative; width:100%; height:660px; background:#f0fdf4;
+            border-radius:12px; overflow:hidden; border:1px solid #dbeafe;
+            background-image: radial-gradient(circle at 20% 50%, #e0f2e1 0%, transparent 50%), radial-gradient(circle at 50% 40%, #dbeafe 0%, transparent 50%), radial-gradient(circle at 80% 30%, #fef9c3 0%, transparent 40%), radial-gradient(circle at 60% 70%, #f3e8ff 0%, transparent 40%);
+        }
+        .map svg { position:absolute; inset:0; width:100%; height:100%; z-index:3; pointer-events:none; }
+        .map svg polyline { fill:none; stroke:#2563eb; stroke-width:2; stroke-dasharray:6,4; opacity:0.5; }
+        .bld {
+            position:absolute; border-radius:10px; padding:5px 10px;
+            font-size:0.7rem; font-weight:600; color:#1e3a5f;
+            background:rgba(255,255,255,0.95); border:1.5px solid #cbd5e1;
+            box-shadow:0 2px 6px rgba(0,0,0,0.04); z-index:2; pointer-events:none;
+        }
+        .mk {
+            position:absolute; width:18px; height:18px; border-radius:50%;
+            border:3px solid white; box-shadow:0 2px 6px rgba(0,0,0,0.2);
+            transform:translate(-50%,-50%); z-index:5; cursor:pointer;
+            transition:all 0.2s; opacity:0.7;
+        }
+        .mk:hover, .mk.on { transform:translate(-50%,-50%) scale(1.4); opacity:1; z-index:10; }
+        .mk .tip {
+            position:absolute; bottom:calc(100% + 8px); left:50%; transform:translateX(-50%);
+            background:#1e293b; color:white; padding:6px 10px; border-radius:8px;
+            font-size:0.65rem; white-space:nowrap; z-index:20; display:none; pointer-events:none;
+        }
+        .mk.on .tip, .mk:hover .tip { display:block; }
+        .legend {
+            display:flex; gap:16px; padding:10px 14px; background:#f8fafc;
+            border-radius:8px; flex-wrap:wrap; margin-top:8px; border:1px solid #e9eef2;
+            font-size:0.72rem; color:#475569;
+        }
+        .ld { width:10px; height:10px; border-radius:50%; display:inline-block; }
+        ::-webkit-scrollbar { width:4px; }
+        ::-webkit-scrollbar-thumb { background:#c1c1c1; border-radius:2px; }
+    </style>
+</head>
+<body>
+<div class="page-header">
+    <h1>&#x1F9ED; 行为轨迹</h1>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <select id="sElder" onchange="doFilter()">
+            <option value="">全部老人</option>
+            <option th:each="e:${elderList}" th:value="${e.name}" th:text="${e.name}" th:selected="${name != null && name == e.name}"></option>
+        </select>
+        <input type="date" id="sDate" th:value="${date != null ? date : #dates.format(#dates.createNow(), 'yyyy-MM-dd')}">
+        <button class="btn btn-p" onclick="doFilter()">&#x1F50D; 筛选</button>
+        <button class="btn btn-o" onclick="resetView()">&#x1F441; 重置</button>
+        <button class="btn btn-o" onclick="playTrace()"><span id="playI">&#x25B6;</span> 回放</button>
+    </div>
+</div>
+
+<div class="main-layout">
+    <div class="card">
+        <div class="card-hd"><h2>&#x1F552; 活动时序</h2><span class="cnt" th:text="'共 ' + ${total} + ' 条'"></span></div>
+        <div class="tl" id="tlList">
+            <div th:each="t,iter:${trajectoryList}" class="tl-item" th:classappend="${iter.first} ? 'on'"
+                 th:attr="data-i=${iter.index}" th:onclick="'focusItem(' + ${iter.index} + ')'">
+                <div class="tl-dot" th:classappend="${t.t_type == '告警' ? 'yl' : (t.t_type == '异常' or t.t_type == '出入' ? 'rd' : (t.t_type == '用餐' or t.t_type == '活动' ? 'gr' : (t.t_type == '就寝' ? 'pu' : 'gy')))}"></div>
+                <div class="tl-t" th:text="${t.t_start != null ? #strings.substring(t.t_start, 11, 16) : ''}"></div>
+                <div class="tl-n" th:text="${t.t_type + ' · ' + t.t_name}"></div>
+                <div class="tl-d" th:text="${t.t_desc}"></div>
+                <div class="tl-l">&#x1F4CD; <span th:text="${t.t_location}"></span></div>
+            </div>
+            <div th:if="${#lists.isEmpty(trajectoryList)}" style="text-align:center;padding:40px 0;color:#94a3b8;font-size:0.8rem;">&#x1F4E5; 暂无轨迹数据</div>
+        </div>
+    </div>
+
+    <div>
+        <div class="map-w">
+            <div class="map" id="cMap">
+                <svg><polyline id="tLine"/></svg>
+                <div class="bld" style="left:38%;top:18%;">&#x1F3E0;1号楼</div>
+                <div class="bld" style="left:55%;top:18%;">&#x1F3E0;2号楼</div>
+                <div class="bld" style="left:45%;top:40%;">&#x1F372;食堂</div>
+                <div class="bld" style="left:12%;top:45%;">&#x1F333;花园</div>
+                <div class="bld" style="left:12%;top:65%;">&#x1F3CB;健身区</div>
+                <div class="bld" style="left:35%;top:60%;">&#x1F3AF;活动室</div>
+                <div class="bld" style="left:55%;top:60%;">&#x1F4DA;阅览室</div>
+                <div class="bld" style="left:78%;top:45%;">&#x1F3E5;理疗室</div>
+                <div class="bld" style="left:35%;top:77%;">&#x265F;棋牌室</div>
+            </div>
+            <div class="legend">
+                <span><span class="ld" style="background:#2563eb;"></span> 常规</span>
+                <span><span class="ld" style="background:#16a34a;"></span> 完成</span>
+                <span><span class="ld" style="background:#d97706;"></span> 告警</span>
+                <span><span class="ld" style="background:#dc2626;"></span> 异常</span>
+                <span><span class="ld" style="background:#8b5cf6;"></span> 就寝</span>
+                <span style="margin-left:auto;">--- 轨迹连线</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+var td = [
+    /*[# th:each="t : ${trajectoryList}"]*/
+    {id: [[${t.t_id}]], type: [[${t.t_type}]], name: [[${t.t_name}]], loc: [[${t.t_location}]], lat: [[${t.t_lat}]], lng: [[${t.t_lng}]], start: [[${t.t_start}]], desc: [[${t.t_desc}]], status: [[${t.t_status}]]},
+    /*[/]*/
+];
+</script>
+<script>
+var cM={'用餐':'#16a34a','活动':'#2563eb','就寝':'#8b5cf6','告警':'#d97706','异常':'#dc2626','出入':'#dc2626','康复':'#0ea5e9'};
+function gc(t){return cM[t]||'#94a3b8';}
+function mp(lat,lng){
+    return{x:Math.min(94,Math.max(2,(lng-116.433)/0.004*88+6)),y:Math.min(94,Math.max(2,(39.9268-lat)/0.003*82+10))};
+}
+var mks=[], pts=[], map=document.getElementById('cMap');
+td.forEach(function(d,i){
+    var c=gc(d.type), p=mp(d.lat,d.lng), ts=d.start?d.start.substring(11,16):'';
+    var el=document.createElement('div');
+    el.className='mk'+(i===0?' on':'');
+    el.style.cssText='left:'+p.x+'%;top:'+p.y+'%;background:'+c+';';
+    el.innerHTML='<div class="tip"><b>'+d.type+'</b> '+d.name+'<br>'+(d.desc||'')+'<br>'+d.loc+'</div>';
+    el.onclick=function(){focusItem(i);};
+    map.appendChild(el); mks.push(el); pts.push({x:p.x,y:p.y});
+});
+function drawLine(){
+    var p=document.getElementById('tLine');
+    if(pts.length<2){p.setAttribute('points','');return;}
+    var w=map.offsetWidth, h=map.offsetHeight;
+    p.setAttribute('points',pts.map(function(p){return(p.x/100*w)+','+(p.y/100*h);}).join(' '));
+}
+setTimeout(drawLine,100); window.addEventListener('resize',drawLine);
+function focusItem(i){
+    if(i<0||i>=mks.length)return;
+    mks.forEach(function(m){m.classList.remove('on');});
+    mks[i].classList.add('on');
+    document.querySelectorAll('.tl-item').forEach(function(e){e.classList.remove('on');});
+    var e=document.querySelector('.tl-item[data-i="'+i+'"]');
+    if(e){e.classList.add('on');e.scrollIntoView({behavior:'smooth',block:'center'});}
+}
+function doFilter(){
+    var n=document.getElementById('sElder').value, d=document.getElementById('sDate').value;
+    var p=[];
+    if(n)p.push('name='+encodeURIComponent(n));
+    if(d)p.push('date='+d);
+    window.location.href='/getTrajectoryList?'+p.join('&');
+}
+function resetView(){if(mks.length){mks.forEach(function(m){m.style.opacity='1';});focusItem(0);}}
+var playing=false,pi=0,pid=null;
+function playTrace(){
+    if(playing){clearInterval(pid);playing=false;document.getElementById('playI').innerHTML='&#x25B6;';return;}
+    if(td.length===0)return;
+    playing=true;pi=0;document.getElementById('playI').innerHTML='&#x23F8;';
+    pid=setInterval(function(){
+        if(pi>=mks.length){clearInterval(pid);playing=false;document.getElementById('playI').innerHTML='&#x25B6;';return;}
+        focusItem(pi);pi++;
+    },1500);
+}
+if(td.length>0)setTimeout(function(){focusItem(0);},300);
+window.parent.postMessage({type:'pageLoaded',page:'behaviorTrace'},'*');
+</script>
+</body>
+</html>

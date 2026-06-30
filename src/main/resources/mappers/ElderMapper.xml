@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+    当前的XML文件是实体类的映射文件，在这个映射文件中，我们写入相应的SQL。
+    在Mapper标签的namespace是这个映射文件与Java类关联的一个信息位，我们需要
+    在这个位置标记与当前SQL相关联的接口
+ -->
+<mapper namespace="com.xszx.mapper.ElderMapper">
+    <insert id="addElder" parameterType="com.xszx.beans.Elder">
+        insert into t_elder values (null,#{name},#{age},#{gender},#{healthcondition},#{relation},#{kinsfolk},#{phone})
+    </insert>
+    <delete id="deleteElderById">
+        delete from t_elder where id=#{id}
+    </delete>
+
+    <select id="getElderList" resultType="com.xszx.beans.Elder">
+        select * from t_elder
+    </select>
+    <select id="getElderById" resultType="com.xszx.beans.Elder">
+        select * from t_elder where id=#{id}
+    </select>
+    <select id="getElder" resultType="com.xszx.beans.Elder">
+        select * from t_elder where name=#{name} or phone=#{phone}
+    </select>
+    <select id="searchElder" resultType="com.xszx.beans.Elder">
+        select * from t_elder where name like concat('%',#{keyword},'%') or phone like concat('%',#{keyword},'%')
+    </select>
+
+
+</mapper>

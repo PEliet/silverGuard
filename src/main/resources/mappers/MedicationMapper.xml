@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+    当前的XML文件是实体类的映射文件，在这个映射文件中，我们写入相应的SQL。
+    在Mapper标签的namespace是这个映射文件与Java类关联的一个信息位，我们需要
+    在这个位置标记与当前SQL相关联的接口
+ -->
+<mapper namespace="com.xszx.mapper.MedicationMapper">
+    <insert id="addMedication">
+        insert into t_medication values (#{m_name},#{m_aid_name},#{m_dosage},#{m_time},#{m_sta},#{m_remark})
+    </insert>
+
+    <update id="updateStatus">
+        update t_medication set m_sta = #{m_sta} where m_name = #{m_name}
+    </update>
+
+    <select id="getMedicationList" resultType="com.xszx.beans.Medication">
+        select * from t_medication order by m_time desc
+    </select>
+
+    <select id="searchMedication" resultType="com.xszx.beans.Medication">
+        select * from t_medication
+        where (#{keyword} is null or #{keyword} = '' or m_aid_name like concat('%',#{keyword},'%') or m_name like concat('%',#{keyword},'%'))
+        and (#{status} is null or #{status} = '' or m_sta = #{status})
+        order by m_time desc
+    </select>
+</mapper>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用药提醒 · 银发守护</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; padding: 16px 20px; color: #1e293b; height:100%; overflow-y:auto; }
+        .page-header { margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+        .page-header h1 { font-size:1.5rem; font-weight:500; color:#0f2b45; }
+        .btn { padding:6px 18px; border-radius:32px; display:inline-flex; align-items:center; gap:6px; font-size:0.8rem; cursor:pointer; font-weight:500; border:none; font-family:inherit; transition:all 0.15s; }
+        .btn-p { background:#2563eb; color:white; }
+        .btn-p:hover { background:#1a4fbc; }
+        .btn-s { background:#16a34a; color:white; padding:3px 12px; font-size:0.7rem; }
+        .btn-d { background:#dc2626; color:white; padding:3px 12px; font-size:0.7rem; }
+        .btn-o { background:white; border:1px solid #e2e8f0; color:#475569; }
+        .card { background:white; border-radius:16px; box-shadow:0 3px 12px -4px rgba(0,0,0,0.04); padding:20px; border:1px solid #e9eef2; margin-top:16px; }
+        .card-hd { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+        .card-hd h2 { font-size:1.05rem; font-weight:600; color:#1e3a5f; }
+
+        .stats { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; }
+        .stat { background:white; border-radius:12px; padding:14px 16px; border:1px solid #e9eef2; text-align:center; }
+        .stat .num { font-size:1.5rem; font-weight:600; color:#1e3a5f; }
+        .stat .lbl { font-size:0.7rem; color:#64748b; margin-top:2px; }
+        .stat.hl { background:#eff6ff; border-color:#bfdbfe; }
+        .stat.gr { background:#f0fdf4; border-color:#bbf7d0; }
+        .stat.yl { background:#fef9c3; border-color:#fde68a; }
+        .stat.rd { background:#fef2f2; border-color:#fecaca; }
+
+        .filter-bar { display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap; align-items:center; }
+        .filter-bar form { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+        .search-input { flex:1; min-width:160px; padding:8px 14px; border:1px solid #e2e8f0; border-radius:32px; font-size:0.8rem; outline:none; }
+        .search-input:focus { border-color:#2563eb; }
+        .filter-sel { padding:8px 14px; border:1px solid #e2e8f0; border-radius:32px; font-size:0.8rem; outline:none; background:white; min-width:110px; }
+
+        table { width:100%; border-collapse:collapse; font-size:0.8rem; }
+        th { text-align:left; padding:10px 12px; color:#2b4f6e; font-weight:600; background:#f8fafc; border-bottom:1px solid #dee7ef; }
+        td { padding:8px 12px; border-bottom:1px solid #ecf1f5; color:#1e3b4f; }
+        .bd { padding:3px 10px; border-radius:24px; font-size:0.7rem; font-weight:500; display:inline-block; }
+        .bd-gr { background:#dcfce7; color:#166534; }
+        .bd-yl { background:#fef9c3; color:#854d0e; }
+        .bd-rd { background:#fee2e2; color:#991b1b; }
+        .stats-info { margin-top:12px; color:#64748b; font-size:0.75rem; }
+        .btn-x { background:#f1f5f9; border:none; color:#475569; font-weight:500; padding:6px 18px; border-radius:32px; font-size:0.8rem; cursor:pointer; }
+        ::-webkit-scrollbar { width:6px; }
+        ::-webkit-scrollbar-thumb { background:#c1c1c1; border-radius:3px; }
+    </style>
+</head>
+<body>
+<div class="page-header">
+    <h1>&#x1F48A; 用药提醒</h1>
+    <a href="/to_addMedication" class="btn btn-p">&#x2795; 新增用药</a>
+</div>
+
+<div class="stats">
+    <div class="stat hl"><div class="num" th:text="${totalToday}"></div><div class="lbl">今日用药</div></div>
+    <div class="stat gr"><div class="num" th:text="${taken}"></div><div class="lbl">已服用</div></div>
+    <div class="stat yl"><div class="num" th:text="${pending}"></div><div class="lbl">待服用</div></div>
+    <div class="stat rd"><div class="num" th:text="${missed}"></div><div class="lbl">已错过</div></div>
+    <div class="stat"><div class="num" th:text="${elderCount}"></div><div class="lbl">用药老人</div></div>
+</div>
+
+<div class="card">
+    <div class="card-hd"><h2>&#x1F4CB; 用药记录</h2></div>
+
+    <div class="filter-bar">
+        <form th:action="@{/searchMedication}" method="get">
+            <input type="text" name="keyword" class="search-input" placeholder="搜索老人姓名或药品..." th:value="${keyword}">
+            <select name="status" class="filter-sel">
+                <option value="">全部</option>
+                <option value="已服用" th:selected="${status == '已服用'}">已服用</option>
+                <option value="待服用" th:selected="${status == '待服用'}">待服用</option>
+                <option value="已错过" th:selected="${status == '已错过'}">已错过</option>
+            </select>
+            <button type="submit" class="btn btn-p">&#x1F50D; 查询</button>
+            <a th:href="@{/getMedicationList}" class="btn btn-o">&#x1F504; 重置</a>
+        </form>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>老人姓名</th>
+            <th>药品名称</th>
+            <th>剂量</th>
+            <th>用药时间</th>
+            <th>状态</th>
+            <th>备注</th>
+            <th>操作</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="m:${medicationList}">
+            <td th:text="${m.m_aid_name}"></td>
+            <td th:text="${m.m_name}"></td>
+            <td th:text="${m.m_dosage}"></td>
+            <td th:text="${timeMap[m.m_name]}"></td>
+            <td><span class="bd" th:classappend="${m.m_sta == '已服用' ? 'bd-gr' : (m.m_sta == '待服用' ? 'bd-yl' : 'bd-rd')}" th:text="${m.m_sta}"></span></td>
+            <td th:text="${m.m_remark}"></td>
+            <td th:if="${m.m_sta == '待服用'}">
+                <a class="btn btn-s" th:href="@{/markMedication(name=${m.m_name}, status='已服用')}" onclick="return confirm('确认该药品已服用？')">&#x2713; 已服</a>
+                <a class="btn btn-d" th:href="@{/markMedication(name=${m.m_name}, status='已错过')}" onclick="return confirm('确认跳过该药品？')">&#x2717; 错过</a>
+            </td>
+            <td th:if="${m.m_sta != '待服用'}">-</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(medicationList)}">
+            <td colspan="7" style="text-align:center;padding:40px;color:#94a3b8;">暂无用药记录</td>
+        </tr>
+        </tbody>
+    </table>
+    <div class="stats-info">&#x2139; 共 <span th:text="${totalCount}"></span> 条记录</div>
+</div>
+
+<script>
+window.parent.postMessage({type:'pageLoaded',page:'medReminder'},'*');
+</script>
+</body>
+</html>

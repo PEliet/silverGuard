@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>银发守护 · 主框架</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f5f7fa;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* 主框架布局 - 整体缩小至80% */
+        .app-frame {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+        }
+
+        /* Top 框架 - 头部高度从70px调整为56px (80%) */
+        .top-frame {
+            height: 56px;
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            box-shadow: 0 1px 6px rgba(0, 0, 0, 0.02);
+            z-index: 10;
+            flex-shrink: 0;
+        }
+
+        .top-frame iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            overflow: hidden;
+            display: block;
+        }
+
+        /* 中间内容区 */
+        .middle-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        /* Left 框架 - 菜单宽度从260px调整为208px (80%) */
+        .left-frame {
+            width: 208px;
+            background: white;
+            border-right: 1px solid #e2e8f0;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .left-frame iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            overflow: auto;
+            display: block;
+        }
+
+        /* Center 框架 - 主要内容 */
+        .center-frame {
+            flex: 1;
+            background: #f8fafc;
+            overflow: hidden;
+            min-width: 0;
+        }
+
+        .center-frame iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            overflow: auto;
+            display: block;
+        }
+
+        /* 加载动画 - 位置同步调整 */
+        .loading-overlay {
+            position: fixed;
+            top: 56px;
+            left: 208px;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 32px;  /* 从40px缩小到32px */
+            height: 32px;
+            border: 3px solid #e2e8f0;  /* 边框从4px缩小到3px */
+            border-top-color: #2563eb;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* 滚动条样式 - 相应缩小 */
+        ::-webkit-scrollbar {
+            width: 6px;  /* 从8px缩小到6px */
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+    </style>
+    <script>
+        window.onload=function(){
+            // 检查是否已登录（示例使用 sessionStorage）
+            const isLoggedIn = sessionStorage.getItem('isLoggedIn');
+            if (!isLoggedIn && (window.location.pathname.includes('index.html') || window.location.pathname=='/')) {
+                // 未登录且当前是主框架页面，跳转到登录页
+                window.location.href = 'login.html';
+            }
+        }
+    </script>
+</head>
+<body>
+<div class="app-frame">
+    <div class="top-frame">
+        <iframe src="/top" name="topFrame" id="topFrame" title="顶部导航"></iframe>
+    </div>
+
+    <div class="middle-container">
+        <div class="left-frame">
+            <iframe src="/left" name="leftFrame" id="leftFrame" title="左侧菜单"></iframe>
+        </div>
+        <div class="center-frame">
+            <iframe src="/dashboard" name="centerFrame" id="centerFrame" title="主要内容"></iframe>
+        </div>
+    </div>
+</div>
+
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+</div>
+
+<script>
+    window.addEventListener('message', function(event) {
+        if (event.data && event.data.type === 'navigate') {
+            const page = event.data.page;
+            const centerFrame = document.getElementById('centerFrame');
+            const loadingOverlay = document.getElementById('loadingOverlay');
+
+            if (centerFrame) {
+                loadingOverlay.classList.add('active');
+
+                // 超时兜底：2.5秒后无论页面是否加载完都关遮罩
+                clearTimeout(window._loadingTimer);
+                window._loadingTimer = setTimeout(function() {
+                    loadingOverlay.classList.remove('active');
+                }, 2500);
+
+                centerFrame.src = page;
+                centerFrame.onload = function() {
+                    loadingOverlay.classList.remove('active');
+                    clearTimeout(window._loadingTimer);
+                };
+            }
+        }
+        if (event.data && event.data.type === 'pageLoaded') {
+            document.getElementById('loadingOverlay').classList.remove('active');
+            clearTimeout(window._loadingTimer);
+        }
+    });
+
+    window.addEventListener('error', function(e) {
+        console.error('页面加载失败:', e);
+        document.getElementById('loadingOverlay').classList.remove('active');
+    }, true);
+
+    /* (function() {
+
+     })();*/
+
+    // 登录成功后调用
+    /*function loginSuccess() {
+        sessionStorage.setItem('isLoggedIn', 'true');
+        window.location.href = 'index.html';
+    }*/
+</script>
+</body>
+</html>

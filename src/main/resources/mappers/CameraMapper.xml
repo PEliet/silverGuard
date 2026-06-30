@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+    当前的XML文件是实体类的映射文件，在这个映射文件中，我们写入相应的SQL。
+    在Mapper标签的namespace是这个映射文件与Java类关联的一个信息位，我们需要
+    在这个位置标记与当前SQL相关联的接口
+ -->
+<mapper namespace="com.xszx.mapper.CameraMapper">
+    <insert id="addCamera">
+        insert into t_camera values (#{c_name},#{c_loc},#{c_condition},#{c_last_online_time},#{c_IP_loc})
+    </insert>
+
+    <delete id="deleteCamera">
+        delete from t_camera where c_name=#{c_name}
+    </delete>
+
+    <select id="getCameraList" resultType="com.xszx.beans.Camera">
+        select * from t_camera
+    </select>
+    <select id="searchCamera" resultType="com.xszx.beans.Camera">
+        select * from t_camera where c_name like concat('%',#{c_keyword},'%') or c_loc like concat('%',#{c_keyword},'%') or c_IP_loc like concat('%',#{c_keyword},'%')
+    </select>
+
+
+</mapper>

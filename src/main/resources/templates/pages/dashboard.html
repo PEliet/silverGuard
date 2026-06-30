@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据概览 · 银发守护</title>
+<!--
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+-->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8fafc;
+            padding: 16px 20px;  /* 从20px 24px缩小到16px 20px */
+            color: #1e293b;
+            height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        /* 页面标题 */
+        .page-header {
+            margin-bottom: 16px;  /* 从20px缩小到16px */
+        }
+
+        .page-header h1 {
+            font-size: 1.5rem;  /* 从1.8rem缩小到1.5rem */
+            font-weight: 500;
+            color: #0f2b45;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .page-header h1 i {
+            color: #2563eb;
+            font-size: 1.4rem;  /* 新增 */
+        }
+
+        /* 装饰图片 */
+        .hero-image {
+            background: linear-gradient(135deg, #dbeafe, #b9d4f0);
+            border-radius: 20px;  /* 从24px缩小到20px */
+            padding: 12px 22px;  /* 从16px 28px缩小到12px 22px */
+            display: flex;
+            align-items: center;
+            gap: 12px;  /* 从16px缩小到12px */
+            margin-bottom: 20px;  /* 从24px缩小到20px */
+        }
+
+        .hero-image i {
+            font-size: 2rem;  /* 从2.4rem缩小到2rem */
+            color: #2563eb;
+        }
+
+        .hero-image span {
+            font-size: 0.9rem;  /* 从1rem缩小到0.9rem */
+            color: #1e3a8a;
+            font-weight: 500;
+        }
+
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;  /* 从20px缩小到16px */
+            margin-bottom: 20px;  /* 从24px缩小到20px */
+        }
+
+        .stat-item {
+            background: white;
+            border-radius: 16px;  /* 从20px缩小到16px */
+            padding: 16px;  /* 从20px缩小到16px */
+            display: flex;
+            align-items: center;
+            gap: 12px;  /* 从16px缩小到12px */
+            box-shadow: 0 3px 10px -4px #cddae6;
+            border: 1px solid #e9eef2;
+        }
+
+        .stat-icon {
+            width: 42px;  /* 从52px缩小到42px */
+            height: 42px;
+            background: #eef2ff;
+            border-radius: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;  /* 从1.5rem缩小到1.2rem */
+            color: #2563eb;
+        }
+
+        .stat-content h3 {
+            font-size: 1.5rem;  /* 从1.8rem缩小到1.5rem */
+            font-weight: 500;
+            color: #0b2b4a;
+            line-height: 1.2;
+        }
+
+        .stat-content p {
+            color: #546a7a;
+            font-size: 0.8rem;  /* 从0.9rem缩小到0.8rem */
+            font-weight: 500;
+        }
+
+        /* 卡片 */
+        .card {
+            background: white;
+            border-radius: 16px;  /* 从20px缩小到16px */
+            box-shadow: 0 3px 12px -4px rgba(0, 0, 0, 0.04);
+            padding: 20px;  /* 从24px缩小到20px */
+            margin-bottom: 20px;
+            border: 1px solid #e9eef2;
+        }
+
+        .card:last-child {
+            margin-bottom: 0;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;  /* 从20px缩小到16px */
+        }
+
+        .card-header h2 {
+            font-size: 1.05rem;  /* 从1.2rem缩小到1.05rem */
+            font-weight: 600;
+            color: #1e3a5f;
+        }
+
+        /* 图表样式 */
+        .chart-container {
+            margin-top: 12px;
+        }
+
+        .chart-title {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            color: #475569;
+            font-size: 0.8rem;  /* 从0.9rem缩小到0.8rem */
+        }
+
+        .chart-bars {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 150px;  /* 从180px缩小到150px */
+            margin-bottom: 10px;
+            gap: 6px;  /* 从8px缩小到6px */
+        }
+
+        .bar-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            max-width: 48px;  /* 从60px缩小到48px */
+        }
+
+        .bar {
+            width: 32px;  /* 从40px缩小到32px */
+            background: #2563eb;
+            border-radius: 6px 6px 3px 3px;
+            transition: height 0.3s ease;
+            min-height: 4px;
+        }
+
+        .bar:hover {
+            background: #3b82f6;
+        }
+
+        .bar-label {
+            margin-top: 6px;  /* 从8px缩小到6px */
+            font-size: 0.7rem;  /* 从0.8rem缩小到0.7rem */
+            color: #4b5563;
+            font-weight: 500;
+        }
+
+        .bar-value {
+            font-size: 0.65rem;  /* 从0.75rem缩小到0.65rem */
+            color: #2563eb;
+            font-weight: 600;
+            margin-bottom: 3px;  /* 从4px缩小到3px */
+        }
+
+        .chart-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 16px;
+            padding: 12px;  /* 从16px缩小到12px */
+            background: #f8fafc;
+            border-radius: 12px;  /* 从16px缩小到12px */
+            font-size: 0.8rem;  /* 从0.9rem缩小到0.8rem */
+        }
+
+        .stat-block {
+            text-align: center;
+            flex: 1;
+        }
+
+        .stat-block .label {
+            color: #64748b;
+            margin-bottom: 3px;  /* 从4px缩小到3px */
+            font-size: 0.7rem;  /* 新增 */
+        }
+
+        .stat-block .number {
+            font-size: 1.2rem;  /* 从1.4rem缩小到1.2rem */
+            font-weight: 600;
+            color: #1e3a8a;
+        }
+
+        .stat-block .unit {
+            font-size: 0.7rem;  /* 从0.8rem缩小到0.7rem */
+            color: #64748b;
+            margin-left: 2px;
+        }
+
+        .trend-up {
+            color: #10b981;
+        }
+
+        .trend-down {
+            color: #ef4444;
+        }
+
+        /* 表格容器 */
+        .table-wrapper {
+            overflow-x: auto;
+            overflow-y: hidden;
+            margin-top: 16px;
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;  /* 从0.9rem缩小到0.8rem */
+            min-width: 700px;  /* 从800px缩小到700px */
+        }
+
+        th {
+            text-align: left;
+            padding: 10px 12px;  /* 从12px 16px缩小到10px 12px */
+            color: #2b4f6e;
+            font-weight: 600;
+            background: #f8fafc;
+            border-bottom: 1px solid #dee7ef;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 8px 12px;  /* 从10px 16px缩小到8px 12px */
+            border-bottom: 1px solid #ecf1f5;
+            color: #1e3b4f;
+            white-space: nowrap;
+        }
+
+        .badge-success {
+            color: #10b981;
+            font-weight: 600;
+        }
+
+        .badge-warning {
+            color: #ef4444;
+            font-weight: 600;
+        }
+
+        .badge-info {
+            color: #2563eb;
+            font-weight: 600;
+        }
+
+        .footer-note {
+            margin-top: 12px;  /* 从16px缩小到12px */
+            display: flex;
+            gap: 16px;  /* 从24px缩小到16px */
+            font-size: 0.75rem;  /* 从0.85rem缩小到0.75rem */
+            color: #64748b;
+            flex-wrap: wrap;
+        }
+
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+    </style>
+</head>
+<body>
+<div class="page-header">
+    <h1><i class="fas fa-chart-pie"></i> 数据概览</h1>
+</div>
+
+<div class="hero-image">
+    <i class="fas fa-hand-holding-heart"></i>
+    <span>银发守护 · 用科技传递温暖</span>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-item">
+        <div class="stat-icon"><i class="fas fa-users"></i></div>
+        <div class="stat-content">
+            <h3>128</h3>
+            <p>老人总数</p>
+        </div>
+    </div>
+    <div class="stat-item">
+        <div class="stat-icon"><i class="fas fa-pills"></i></div>
+        <div class="stat-content">
+            <h3>94</h3>
+            <p>规律用药</p>
+        </div>
+    </div>
+    <div class="stat-item">
+        <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+        <div class="stat-content">
+            <h3>43</h3>
+            <p>今日健康记录</p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2><i class="fas fa-chart-bar"></i> 近7天用药统计</h2>
+        <span style="color: #64748b; font-size: 0.75rem;">更新于今日 08:00</span>
+    </div>
+
+    <div class="chart-container">
+        <div class="chart-title">
+            <span>按时用药率趋势</span>
+            <span>目标值 ≥ 90%</span>
+        </div>
+
+        <div class="chart-bars">
+            <div class="bar-wrapper">
+                <div class="bar-value">88%</div>
+                <div class="bar" style="height: 73px;"></div>  <!-- 88/180*150 ≈ 73 -->
+                <div class="bar-label">04/01</div>
+            </div>
+            <div class="bar-wrapper">
+                <div class="bar-value">92%</div>
+                <div class="bar" style="height: 77px;"></div>  <!-- 92/180*150 ≈ 77 -->
+                <div class="bar-label">04/02</div>
+            </div>
+            <div class="bar-wrapper">
+                <div class="bar-value">95%</div>
+                <div class="bar" style="height: 79px;"></div>  <!-- 95/180*150 ≈ 79 -->
+                <div class="bar-label">04/03</div>
+            </div>
+            <div class="bar-wrapper">
+                <div class="bar-value">91%</div>
+                <div class="bar" style="height: 76px;"></div>  <!-- 91/180*150 ≈ 76 -->
+                <div class="bar-label">04/04</div>
+            </div>
+            <div class="bar-wrapper">
+                <div class="bar-value">93%</div>
+                <div class="bar" style="height: 78px;"></div>  <!-- 93/180*150 ≈ 78 -->
+                <div class="bar-label">04/05</div>
+            </div>
+            <div class="bar-wrapper">
+                <div class="bar-value">96%</div>
+                <div class="bar" style="height: 80px;"></div>  <!-- 96/180*150 = 80 -->
+                <div class="bar-label">04/06</div>
+            </div>
+            <div class="bar-wrapper">
+                <div class="bar-value">94%</div>
+                <div class="bar" style="height: 78px; background: #3b82f6;"></div>
+                <div class="bar-label">今日</div>
+            </div>
+        </div>
+
+        <div class="chart-stats">
+            <div class="stat-block">
+                <div class="label">周平均</div>
+                <div class="number">92.7<span class="unit">%</span></div>
+            </div>
+            <div class="stat-block">
+                <div class="label">最高</div>
+                <div class="number">96<span class="unit">%</span></div>
+                <div style="font-size: 0.65rem; color: #10b981;">04/06</div>
+            </div>
+            <div class="stat-block">
+                <div class="label">最低</div>
+                <div class="number">88<span class="unit">%</span></div>
+                <div style="font-size: 0.65rem; color: #ef4444;">04/01</div>
+            </div>
+            <div class="stat-block">
+                <div class="label">趋势</div>
+                <div class="number trend-up">↑5.8%</div>
+                <div style="font-size: 0.65rem;">较上周</div>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                <tr>
+                    <th>日期</th>
+                    <th>应服药人数</th>
+                    <th>实际服药人数</th>
+                    <th>按时用药率</th>
+                    <th>同比变化</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td>2025-04-01 周一</td>
+                    <td>106</td>
+                    <td>93</td>
+                    <td class="badge-warning">88%</td>
+                    <td class="badge-warning">↓2%</td>
+                </tr>
+                <tr>
+                    <td>2025-04-02 周二</td>
+                    <td>108</td>
+                    <td>99</td>
+                    <td class="badge-success">92%</td>
+                    <td class="badge-success">↑4%</td>
+                </tr>
+                <tr>
+                    <td>2025-04-03 周三</td>
+                    <td>107</td>
+                    <td>102</td>
+                    <td class="badge-success">95%</td>
+                    <td class="badge-success">↑3%</td>
+                </tr>
+                <tr>
+                    <td>2025-04-04 周四</td>
+                    <td>107</td>
+                    <td>97</td>
+                    <td class="badge-success">91%</td>
+                    <td class="badge-warning">↓4%</td>
+                </tr>
+                <tr>
+                    <td>2025-04-05 周五</td>
+                    <td>109</td>
+                    <td>101</td>
+                    <td class="badge-success">93%</td>
+                    <td class="badge-success">↑2%</td>
+                </tr>
+                <tr>
+                    <td>2025-04-06 周六</td>
+                    <td>108</td>
+                    <td>104</td>
+                    <td class="badge-success">96%</td>
+                    <td class="badge-success">↑3%</td>
+                </tr>
+                <tr style="background: #f0f9ff;">
+                    <td><strong>2025-04-07 今日</strong></td>
+                    <td>110</td>
+                    <td>103</td>
+                    <td class="badge-info">94%</td>
+                    <td class="badge-info">进行中</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="footer-note">
+            <span><i class="fas fa-circle" style="color: #2563eb; font-size: 0.5rem;"></i> 已达标</span>
+            <span><i class="fas fa-circle" style="color: #ef4444; font-size: 0.5rem;"></i> 低于目标</span>
+            <span><i class="fas fa-info-circle"></i> 目标按时用药率 ≥ 90%</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    window.parent.postMessage({
+        type: 'pageLoaded',
+        page: 'dashboard'
+    }, '*');
+</script>
+</body>
+</html>
